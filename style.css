@@ -1,7 +1,8 @@
-/* =====================================
+
+/* ==========================================
    SMART FINANCE 2.0
-   DARK NAVY PREMIUM DESIGN
-===================================== */
+   RESPONSIVE DARK NAVY PREMIUM
+========================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
@@ -26,89 +27,96 @@
     box-sizing: border-box;
 }
 
+html {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+}
+
 body {
+    width: 100%;
+    min-height: 100vh;
     font-family: 'Inter', sans-serif;
     background: var(--background);
     color: var(--text);
-    min-height: 100vh;
+    overflow-x: hidden;
 }
 
-.app-container {
+/* ==========================================
+   LAYOUT UTAMA
+========================================== */
+
+.app-layout {
     display: flex;
     min-height: 100vh;
+    width: 100%;
 }
 
-/* SIDEBAR */
+/* ==========================================
+   SIDEBAR DESKTOP
+========================================== */
 
 .sidebar {
-    width: 255px;
+    width: 250px;
+    min-width: 250px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
     background: var(--sidebar);
     border-right: 1px solid var(--border);
-    padding: 28px 18px;
+    padding: 25px 15px;
     display: flex;
     flex-direction: column;
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 10;
+    flex-shrink: 0;
+    z-index: 100;
 }
 
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 48px;
+.sidebar-logo {
+    padding: 10px;
+    margin-bottom: 35px;
 }
 
-.brand-icon {
-    width: 45px;
-    height: 45px;
-    background: linear-gradient(135deg, #4385ff, #7558ff);
-    border-radius: 13px;
-    display: grid;
-    place-items: center;
+.sidebar-logo h2 {
+    color: white;
+    font-size: 20px;
     font-weight: 800;
-    font-size: 17px;
 }
 
-.brand h2 {
-    font-size: 16px;
-}
-
-.brand p {
+.sidebar-logo p {
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     margin-top: 5px;
 }
 
-.menu-label {
-    color: #71819c;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    margin: 0 12px 15px;
-}
-
+.sidebar-menu,
 .sidebar nav {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
 }
 
 .nav-link {
-    text-decoration: none;
-    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 12px;
     padding: 14px;
+    color: var(--muted);
+    text-decoration: none;
     border-radius: 10px;
     font-size: 13px;
     font-weight: 500;
     transition: 0.2s;
 }
 
+.nav-link span {
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
 .nav-link:hover,
 .nav-link.active {
-    background: #1c3155;
+    background: #263e60;
     color: white;
 }
 
@@ -118,29 +126,59 @@ body {
 
 .sidebar-footer {
     margin-top: auto;
+    color: var(--muted);
+    font-size: 12px;
     padding: 15px 10px;
     border-top: 1px solid var(--border);
 }
 
-.sidebar-footer p {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-}
-
-.sidebar-footer small {
-    color: var(--muted);
-    font-size: 10px;
-}
-
-/* MAIN CONTENT */
+/* ==========================================
+   KONTEN UTAMA
+========================================== */
 
 .main-content {
-    margin-left: 255px;
-    width: calc(100% - 255px);
-    padding: 35px;
-    max-width: 1800px;
+    flex: 1;
+    min-width: 0;
+    width: calc(100% - 250px);
+    padding: 28px;
 }
+
+.container {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.top-header,
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.top-header h1,
+.topbar h1 {
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.top-header p,
+.topbar p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.date-display {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* ==========================================
+   NAVIGASI HALAMAN
+========================================== */
 
 .page {
     display: none;
@@ -156,81 +194,42 @@ body {
         opacity: 0;
         transform: translateY(8px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
     }
 }
 
-/* TOPBAR */
-
-.topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    margin-bottom: 28px;
-}
-
-.topbar h1 {
-    font-size: 27px;
-    font-weight: 700;
-}
-
-.topbar p {
-    color: var(--muted);
-    margin-top: 8px;
-    font-size: 13px;
-}
-
-.date-display {
-    color: var(--muted);
-    font-size: 12px;
-}
-
-/* WELCOME */
-
-.welcome-card {
-    background: linear-gradient(120deg, #183e79, #263b73, #493b83);
-    border-radius: var(--radius);
-    padding: 30px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
-}
-
-.welcome-card h2 {
-    font-size: 21px;
-    margin-bottom: 10px;
-}
-
-.welcome-card p {
-    color: #d0dcf6;
-    font-size: 12px;
-    line-height: 1.7;
-}
-
-.welcome-icon {
-    font-size: 55px;
-}
-
-/* SUMMARY */
-
-.summary {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
-    margin-bottom: 25px;
-}
+/* ==========================================
+   CARD
+========================================== */
 
 .card {
+    min-width: 0;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 23px;
     margin-bottom: 22px;
     transition: 0.2s;
+}
+
+.card h3 {
+    font-size: 15px;
+    margin-bottom: 18px;
+}
+
+.card > p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
 }
 
 .summary-card {
@@ -242,8 +241,7 @@ body {
     transform: translateY(-3px);
 }
 
-.summary-card p,
-.card > p {
+.summary-card p {
     color: var(--muted);
     font-size: 12px;
 }
@@ -259,22 +257,20 @@ body {
     font-size: 10px;
 }
 
-/* GRID */
+/* ==========================================
+   DASHBOARD
+========================================== */
 
 .dashboard-grid {
     display: grid;
-    grid-template-columns: 1.5fr 1fr;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     gap: 20px;
-}
-
-.card h3 {
-    font-size: 15px;
-    margin-bottom: 18px;
 }
 
 .section-heading {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     flex-wrap: wrap;
     gap: 10px;
 }
@@ -285,15 +281,19 @@ body {
 }
 
 canvas {
+    display: block;
     max-width: 100%;
     max-height: 320px;
 }
 
-/* FORM */
+/* ==========================================
+   FORM INPUT
+========================================== */
 
 form {
     display: flex;
     flex-direction: column;
+    width: 100%;
 }
 
 label {
@@ -304,8 +304,11 @@ label {
 }
 
 input,
-select {
+select,
+textarea {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     background: #0b1628;
     border: 1px solid var(--border);
     color: white;
@@ -314,22 +317,32 @@ select {
     font-family: inherit;
     font-size: 13px;
     outline: none;
-    transition: 0.2s;
 }
 
 input:focus,
-select:focus {
+select:focus,
+textarea:focus {
     border-color: var(--primary);
     box-shadow: 0 0 0 3px rgba(67,133,255,0.12);
 }
 
-input::placeholder {
+input::placeholder,
+textarea::placeholder {
     color: #71819c;
 }
 
 select option {
-    background: #111e33;
+    background: var(--card);
 }
+
+#jumlah {
+    text-align: right;
+    direction: ltr;
+}
+
+/* ==========================================
+   BUTTON
+========================================== */
 
 button {
     background: var(--primary);
@@ -347,10 +360,29 @@ button {
 
 button:hover {
     background: var(--primary-hover);
-    transform: translateY(-1px);
 }
 
-/* SEARCH AND FILTER */
+.edit-button {
+    background: #244d86;
+    margin: 2px;
+    padding: 8px 11px;
+}
+
+.delete-button,
+.danger-button {
+    background: #8d293b;
+    margin: 2px;
+    padding: 8px 11px;
+}
+
+.delete-button:hover,
+.danger-button:hover {
+    background: #bd3049;
+}
+
+/* ==========================================
+   PENCARIAN DAN FILTER
+========================================== */
 
 .filter-grid {
     display: grid;
@@ -369,7 +401,17 @@ button:hover {
     padding-top: 25px;
 }
 
-/* TABLE */
+/* ==========================================
+   TABEL
+========================================== */
+
+#transactionList,
+#transaksiTerbaru,
+#laporanList {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
 
 table {
     width: 100%;
@@ -410,27 +452,9 @@ tr:hover td {
     font-weight: 700;
 }
 
-/* TRANSACTION BUTTONS */
-
-.edit-button {
-    background: #244d86;
-    margin: 2px;
-    padding: 8px 11px;
-}
-
-.delete-button,
-.danger-button {
-    background: #8d293b;
-    margin: 2px;
-    padding: 8px 11px;
-}
-
-.delete-button:hover,
-.danger-button:hover {
-    background: #bd3049;
-}
-
-/* TABUNGAN */
+/* ==========================================
+   TABUNGAN
+========================================== */
 
 #daftarTabungan {
     display: grid;
@@ -452,18 +476,9 @@ tr:hover td {
     border-radius: 20px;
 }
 
-/* LAPORAN */
-
-#laporanList {
-    overflow-x: auto;
-}
-
-#transactionList,
-#transaksiTerbaru {
-    overflow-x: auto;
-}
-
-/* DANGER */
+/* ==========================================
+   LAPORAN DAN PENGATURAN
+========================================== */
 
 .danger-card {
     border-color: #653043;
@@ -472,8 +487,6 @@ tr:hover td {
 .danger-card h3 {
     color: var(--red);
 }
-
-/* EMPTY STATE */
 
 #transactionList p,
 #daftarTabungan > p,
@@ -484,15 +497,22 @@ tr:hover td {
     padding: 15px 0;
 }
 
-/* RESPONSIVE TABLET */
+/* ==========================================
+   RESPONSIVE TABLET
+========================================== */
 
 @media (max-width: 1100px) {
+
+    .main-content {
+        padding: 22px;
+    }
+
     .summary {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .filter-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .dashboard-grid {
@@ -500,220 +520,202 @@ tr:hover td {
     }
 }
 
-/* RESPONSIVE MOBILE */
+/* ==========================================
+   RESPONSIVE HP
+========================================== */
 
 @media (max-width: 768px) {
 
-    .sidebar {
+    .app-layout {
+        display: block;
         width: 100%;
-        height: auto;
+        min-height: 100vh;
+    }
+
+    /* MENU BAWAH HP */
+
+    .sidebar {
+        position: fixed;
         top: auto;
         bottom: 0;
         left: 0;
-        padding: 8px;
-        border-right: none;
-        border-top: 1px solid var(--border);
+        right: 0;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        min-height: 0;
+        padding: 7px 5px;
         background: #0d1729;
+        border-top: 1px solid var(--border);
+        border-right: none;
+        z-index: 999;
     }
 
-    .brand,
-    .menu-label,
+    .sidebar-logo,
     .sidebar-footer {
         display: none;
     }
 
+    .sidebar-menu,
     .sidebar nav {
+        display: flex;
         flex-direction: row;
         justify-content: space-around;
+        align-items: center;
         gap: 3px;
+        width: 100%;
     }
 
     .nav-link {
         flex: 1;
-        text-align: center;
-        padding: 13px 3px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 9px 2px;
         font-size: 10px;
+        text-align: center;
         border-left: none !important;
+        white-space: nowrap;
     }
+
+    .nav-link span {
+        font-size: 20px;
+    }
+
+    /* KONTEN HP */
 
     .main-content {
-        margin-left: 0;
+        display: block;
         width: 100%;
-        padding: 22px 15px 100px;
+        max-width: 100%;
+        margin: 0;
+        padding: 18px 13px 100px;
     }
 
+    .container {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .top-header,
+    .topbar {
+        align-items: flex-start;
+        margin-bottom: 22px;
+    }
+
+    .top-header h1,
     .topbar h1 {
-        font-size: 22px;
-    }
-
-    .summary {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-    }
-
-    .summary-card {
-        padding: 16px;
-    }
-
-    .summary-card h2 {
-        font-size: 16px;
-    }
-
-    .filter-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .welcome-card {
-        padding: 20px;
-    }
-
-    .welcome-card h2 {
-        font-size: 17px;
-    }
-
-    .welcome-icon {
-        font-size: 35px;
-    }
-
-    .card {
-        padding: 17px;
-    }
-
-    table {
-        min-width: 550px;
+        font-size: 21px;
     }
 
     .date-display {
         display: none;
     }
+
+    /* RINGKASAN KEUANGAN */
+
+    .summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .summary-card {
+        padding: 15px;
+        margin-bottom: 0;
+    }
+
+    .summary-card p {
+        font-size: 11px;
+    }
+
+    .summary-card h2 {
+        font-size: 16px;
+        margin: 12px 0 7px;
+    }
+
+    .summary-card span {
+        font-size: 9px;
+    }
+
+    /* CARD DAN GRAFIK */
+
+    .card {
+        padding: 16px;
+        margin-bottom: 16px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    canvas {
+        max-width: 100%;
+    }
+
+    /* FORM DAN FILTER */
+
+    .filter-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    input,
+    select,
+    textarea {
+        font-size: 14px;
+    }
+
+    /* TABEL */
+
+    #transactionList,
+    #transaksiTerbaru,
+    #laporanList {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        min-width: 550px;
+    }
 }
 
-/* SMALL MOBILE */
+/* ==========================================
+   HP KECIL
+========================================== */
 
 @media (max-width: 380px) {
+
+    .main-content {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
     .summary {
-        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .summary-card {
+        padding: 12px;
+    }
+
+    .summary-card h2 {
+        font-size: 14px;
     }
 
     .nav-link {
         font-size: 9px;
     }
-}
-#nominal {
-    text-align: right;
-    direction: ltr;
-    padding-right: 15px;
-}
-/* SIDEBAR LAYOUT */
 
-.app-layout {
-    display: flex;
-    min-height: 100vh;
-}
-
-.sidebar {
-    width: 250px;
-    min-width: 250px;
-    background: #111e33;
-    padding: 25px 15px;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
-
-.sidebar-logo {
-    padding: 10px;
-    margin-bottom: 35px;
-}
-
-.sidebar-logo h2 {
-    color: #ffffff;
-    font-size: 20px;
-}
-
-.sidebar-logo p {
-    color: #91a0b8;
-    font-size: 12px;
-}
-
-.sidebar-menu {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.sidebar-menu .nav-link {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px;
-    color: #aab8ce;
-    text-decoration: none;
-    border-radius: 9px;
-    transition: 0.2s;
-}
-
-.sidebar-menu .nav-link:hover,
-.sidebar-menu .nav-link.active {
-    background: #263e60;
-    color: #ffffff;
-}
-
-.sidebar-menu .nav-link span {
-    font-size: 19px;
-}
-
-.main-content {
-    flex: 1;
-    min-width: 0;
-    padding: 20px;
-}
-
-.top-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
-}
-
-.sidebar-footer {
-    margin-top: auto;
-    color: #91a0b8;
-    font-size: 12px;
-    padding: 15px 10px;
-}
-
-/* RESPONSIVE HP */
-
-@media (max-width: 768px) {
-
-    .sidebar {
-        width: 75px;
-        min-width: 75px;
-        padding: 15px 8px;
+    .nav-link span {
+        font-size: 18px;
     }
 
-    .sidebar-logo h2 {
-        font-size: 11px;
-        word-break: break-word;
-    }
-
-    .sidebar-logo p,
-    .sidebar-footer {
-        display: none;
-    }
-
-    .sidebar-menu .nav-link {
-        justify-content: center;
-        padding: 13px 5px;
-        font-size: 0;
-    }
-
-    .sidebar-menu .nav-link span {
-        font-size: 20px;
-    }
-
-    .main-content {
-        padding: 12px;
+    .top-header h1,
+    .topbar h1 {
+        font-size: 19px;
     }
 }
