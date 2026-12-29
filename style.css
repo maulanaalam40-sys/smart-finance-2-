@@ -719,3 +719,102 @@ tr:hover td {
         font-size: 19px;
     }
 }
+
+/* =====================================
+   SMART FINANCE - LOGIN & REGISTER
+===================================== */
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+    background: #080f1e;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 35px;
+    background: #111e33;
+    border: 1px solid #263750;
+    border-radius: 18px;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.35);
+}
+
+.auth-card h1 {
+    color: #ffffff;
+    text-align: center;
+    font-size: 26px;
+    margin-bottom: 8px;
+}
+
+.auth-card > p {
+    color: #94a3b8;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.auth-card h2 {
+    color: #ffffff;
+    font-size: 21px;
+    margin-bottom: 22px;
+}
+
+.auth-card label {
+    display: block;
+    color: #cbd5e1;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 18px;
+    color: #ffffff;
+    background: #080f1e;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    outline: none;
+}
+
+.auth-card input:focus {
+    border-color: #3b82f6;
+}
+
+.auth-card button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 5px;
+    color: white;
+    background: #2563eb;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-card button:hover {
+    background: #1d4ed8;
+}
+
+.auth-card a {
+    color: #60a5fa;
+    text-decoration: none;
+}
+
+.auth-card #loginForm p,
+.auth-card #registerForm p {
+    color: #94a3b8;
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+#authMessage {
+    margin-top: 15px;
+    font-size: 13px;
+    text-align: center;
+}

@@ -966,3 +966,205 @@ inputJumlah.addEventListener("input", function () {
         "."
     );
 });
+
+/* =========================================
+   SMART FINANCE 2.0
+   LOGIN & CREATE ACCOUNT - SUPABASE
+========================================= */
+
+// ELEMENT HALAMAN AKUN
+const authContainer = document.getElementById("authContainer");
+const appLayout = document.getElementById("appLayout");
+
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
+
+const authMessage = document.getElementById("authMessage");
+
+// INPUT LOGIN
+const loginEmail = document.getElementById("loginEmail");
+const loginPassword = document.getElementById("loginPassword");
+
+// INPUT REGISTER
+const registerEmail = document.getElementById("registerEmail");
+const registerPassword = document.getElementById("registerPassword");
+
+// TOMBOL DAN LINK
+const btnLogin = document.getElementById("btnLogin");
+const btnRegister = document.getElementById("btnRegister");
+
+const showRegister = document.getElementById("showRegister");
+const showLogin = document.getElementById("showLogin");
+
+
+// =========================================
+// 1. PINDAH LOGIN DAN REGISTER
+// =========================================
+
+showRegister.addEventListener("click", function(e) {
+    e.preventDefault();
+
+    loginForm.style.display = "none";
+    registerForm.style.display = "block";
+
+    authMessage.textContent = "";
+});
+
+showLogin.addEventListener("click", function(e) {
+    e.preventDefault();
+
+    registerForm.style.display = "none";
+    loginForm.style.display = "block";
+
+    authMessage.textContent = "";
+});
+
+
+// =========================================
+// 2. CREATE ACCOUNT
+// =========================================
+
+btnRegister.addEventListener("click", async function() {
+
+    const email = registerEmail.value.trim();
+    const password = registerPassword.value;
+
+    if (!email || !password) {
+        authMessage.textContent = "Email dan password wajib diisi.";
+        return;
+    }
+
+    if (password.length < 8) {
+        authMessage.textContent = "Password minimal 8 karakter.";
+        return;
+    }
+
+    btnRegister.disabled = true;
+    authMessage.textContent = "Sedang membuat akun...";
+
+    try {
+
+        const { data, error } = await supabaseClient.auth.signUp({
+            email: email,
+            password: password
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+            authMessage.textContent = "Akun berhasil dibuat!";
+            tampilkanDashboard();
+        } else {
+            authMessage.textContent =
+                "Akun berhasil didaftarkan. Silakan cek email untuk konfirmasi, lalu login.";
+        }
+
+    } catch (error) {
+
+        authMessage.textContent = error.message;
+
+    } finally {
+
+        btnRegister.disabled = false;
+
+    }
+
+});
+
+
+// =========================================
+// 3. LOGIN
+// =========================================
+
+btnLogin.addEventListener("click", async function() {
+
+    const email = loginEmail.value.trim();
+    const password = loginPassword.value;
+
+    if (!email || !password) {
+        authMessage.textContent = "Email dan password wajib diisi.";
+        return;
+    }
+
+    btnLogin.disabled = true;
+    authMessage.textContent = "Sedang login...";
+
+    try {
+
+        const { data, error } =
+            await supabaseClient.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+
+        if (error) throw error;
+
+        authMessage.textContent = "Login berhasil!";
+
+bukaDashboardSetelahLogin();
+
+    } catch (error) {
+
+        authMessage.textContent = error.message;
+
+    } finally {
+
+        btnLogin.disabled = false;
+
+    }
+
+});
+
+
+// =========================================
+// 4. TAMPILKAN DASHBOARD
+// =========================================
+
+function bukaDashboardSetelahLogin() {
+
+    authContainer.style.display = "none";
+    appLayout.style.display = "";
+
+}
+
+
+// =========================================
+// 5. PERIKSA STATUS LOGIN
+// =========================================
+
+async function periksaLogin() {
+
+    const { data, error } =
+        await supabaseClient.auth.getSession();
+
+    if (error) {
+        authMessage.textContent = error.message;
+        return;
+    }
+
+    if (data.session) {
+        bukaDashboardSetelahLogin();
+    } else {
+        authContainer.style.display = "flex";
+        appLayout.style.display = "none";
+    }
+
+}
+
+periksaLogin();
+
+
+// =========================================
+// 6. PANTAU PERUBAHAN STATUS AKUN
+// =========================================
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+
+    if (session) {
+        tampilkanDashboard();
+    } else {
+        authContainer.style.display = "flex";
+        appLayout.style.display = "none";
+    }
+
+});

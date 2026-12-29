@@ -9,8 +9,75 @@
 
 <body>
 
-<div class="app-layout">
+<!-- HALAMAN LOGIN SMART FINANCE -->
+<div id="authContainer" class="auth-container">
 
+    <div class="auth-card">
+
+        <h1>SMART FINANCE</h1>
+        <p>Manage Your Financial Future</p>
+
+        <div id="loginForm">
+            <h2>Welcome Back!</h2>
+
+            <label>Email</label>
+            <input
+                type="email"
+                id="loginEmail"
+                placeholder="Masukkan email"
+            >
+
+            <label>Password</label>
+            <input
+                type="password"
+                id="loginPassword"
+                placeholder="Masukkan password"
+            >
+
+            <button id="btnLogin" type="button">
+                Login
+            </button>
+
+            <p>
+                Belum punya akun?
+                <a href="#" id="showRegister">Create Account</a>
+            </p>
+        </div>
+
+        <div id="registerForm" style="display:none;">
+            <h2>Create Account</h2>
+
+            <label>Email</label>
+            <input
+                type="email"
+                id="registerEmail"
+                placeholder="Masukkan email"
+            >
+
+            <label>Password</label>
+            <input
+                type="password"
+                id="registerPassword"
+                placeholder="Buat password"
+            >
+
+            <button id="btnRegister" type="button">
+                Create Account
+            </button>
+
+            <p>
+                Sudah punya akun?
+                <a href="#" id="showLogin">Login</a>
+            </p>
+        </div>
+
+        <p id="authMessage"></p>
+
+    </div>
+</div>
+
+
+<div class="app-layout" id="appLayout" style="display:none;">
     <!-- SIDEBAR -->
     <aside class="sidebar">
 
@@ -359,6 +426,13 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <!-- JAVASCRIPT UTAMA -->
+<!-- Supabase Library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Konfigurasi Supabase -->
+<script src="supabase.js"></script>
+
+<!-- Program utama -->
 <script src="script.js"></script>
 
 </body>
