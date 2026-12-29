@@ -18,6 +18,56 @@ function ambilData(key) {
 
 let transaksi = ambilData("transaksi");
 let tabungan = ambilData("tabungan");
+// ==========================================
+// MENGAMBIL DATA DARI SUPABASE
+// ==========================================
+
+async function muatDataSupabase() {
+
+    const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError) throw userError;
+
+    if (!user) {
+        throw new Error("Sesi login tidak ditemukan.");
+    }
+
+    const [hasilTransaksi, hasilTabungan] = await Promise.all([
+
+        supabaseClient
+            .from("transactions")
+            .select("*")
+            .order("tanggal", { ascending: false }),
+
+        supabaseClient
+            .from("savings")
+            .select("*")
+            .order("created_at", { ascending: false })
+
+    ]);
+
+    if (hasilTransaksi.error) throw hasilTransaksi.error;
+    if (hasilTabungan.error) throw hasilTabungan.error;
+
+    transaksi = (hasilTransaksi.data || []).map(data => ({
+        id: data.id,
+        jenis: data.jenis,
+        nama: data.nama,
+        kategori: data.kategori,
+        jumlah: Number(data.jumlah),
+        tanggal: data.tanggal
+    }));
+
+    tabungan = (hasilTabungan.data || []).map(data => ({
+        id: data.id,
+        nama: data.nama_target,
+        target: Number(data.jumlah_target),
+        terkumpul: Number(data.terkumpul || 0)
+    }));
+
+    perbaruiSemua();
+}
 
 let chartKeuangan = null;
 let chartKategori = null;
@@ -182,20 +232,24 @@ function hitungKeuangan() {
         );
 }
 
+
 // ==========================================
 // 5. TAMBAH TRANSAKSI
 // ==========================================
 
 document.getElementById("formTransaksi")
-.addEventListener("submit", function(event) {
+.addEventListener("submit", async function(event) {
+
     event.preventDefault();
 
     const jenis = document.getElementById("jenis").value;
     const nama = document.getElementById("nama").value.trim();
     const kategori = document.getElementById("kategori").value;
+
     const jumlah = Number(
-    document.getElementById("jumlah").value.replace(/\./g, "")
-);
+        document.getElementById("jumlah").value.replace(/\./g, "")
+    );
+
     const tanggal = document.getElementById("tanggalTransaksi").value;
 
     if (
@@ -208,23 +262,48 @@ document.getElementById("formTransaksi")
         return;
     }
 
-    transaksi.push({
-        id: Date.now(),
-        jenis,
-        nama,
-        kategori,
-        jumlah,
-        tanggal
-    });
+    try {
 
-    simpanTransaksi();
+        const { data, error } = await supabaseClient
+            .from("transactions")
+            .insert([{
+                jenis: jenis,
+                nama: nama,
+                kategori: kategori,
+                jumlah: jumlah,
+                tanggal: tanggal
+            }])
+            .select()
+            .single();
 
-    this.reset();
-    document.getElementById("tanggalTransaksi").value = tanggalSekarang();
+        if (error) throw error;
 
-    perbaruiSemua();
+        transaksi.push({
+            id: data.id,
+            jenis: data.jenis,
+            nama: data.nama,
+            kategori: data.kategori,
+            jumlah: Number(data.jumlah),
+            tanggal: data.tanggal
+        });
 
-    alert("Transaksi berhasil disimpan!");
+        this.reset();
+
+        document.getElementById("tanggalTransaksi").value =
+            tanggalSekarang();
+
+        perbaruiSemua();
+
+        alert("Transaksi berhasil disimpan ke database!");
+
+    } catch (error) {
+
+        console.error("Gagal menyimpan transaksi:", error);
+
+        alert("Transaksi gagal disimpan: " + error.message);
+
+    }
+
 });
 
 // ==========================================
@@ -378,11 +457,13 @@ function tampilkanTransaksi() {
     daftar.appendChild(buatTabelTransaksi(hasil));
 }
 
-// ==========================================
+
+ // ==========================================
 // 8. EDIT TRANSAKSI
 // ==========================================
 
-function editTransaksi(index) {
+async function editTransaksi(index) {
+
     const data = transaksi[index];
 
     const namaBaru = prompt("Nama transaksi:", data.nama);
@@ -422,36 +503,82 @@ function editTransaksi(index) {
         return;
     }
 
-    data.nama = namaBaru.trim();
-    data.jumlah = jumlah;
-    data.kategori = kategoriBaru.trim() || "Lainnya";
-    data.jenis = jenisBaru.toLowerCase();
+    const perubahan = {
+        nama: namaBaru.trim(),
+        jumlah: jumlah,
+        kategori: kategoriBaru.trim() || "Lainnya",
+        jenis: jenisBaru.toLowerCase()
+    };
 
-    simpanTransaksi();
-    perbaruiSemua();
+    try {
 
-    alert("Transaksi berhasil diperbarui!");
+        const { error } = await supabaseClient
+            .from("transactions")
+            .update(perubahan)
+            .eq("id", data.id);
+
+        if (error) throw error;
+
+        Object.assign(data, perubahan);
+
+        perbaruiSemua();
+
+        alert("Transaksi berhasil diperbarui!");
+
+    } catch (error) {
+
+        console.error("Gagal mengedit transaksi:", error);
+
+        alert("Gagal memperbarui transaksi: " + error.message);
+
+    }
+
 }
 
-// ==========================================
+
+ // ==========================================
 // 9. HAPUS TRANSAKSI
 // ==========================================
 
-function hapusTransaksi(index) {
+async function hapusTransaksi(index) {
+
     if (!confirm("Yakin ingin menghapus transaksi ini?")) return;
 
-    transaksi.splice(index, 1);
+    const data = transaksi[index];
 
-    simpanTransaksi();
-    perbaruiSemua();
+    try {
+
+        const { error } = await supabaseClient
+            .from("transactions")
+            .delete()
+            .eq("id", data.id);
+
+        if (error) throw error;
+
+        transaksi.splice(index, 1);
+
+        perbaruiSemua();
+
+        alert("Transaksi berhasil dihapus!");
+
+    } catch (error) {
+
+        console.error("Gagal menghapus transaksi:", error);
+
+        alert("Gagal menghapus transaksi: " + error.message);
+
+    }
+
 }
 
-// ==========================================
+
+ // ==========================================
 // 10. SISTEM TABUNGAN
 // ==========================================
 
 document.getElementById("formTabungan")
-.addEventListener("submit", function(event) {
+.addEventListener("submit", async function(event) {
+
     event.preventDefault();
 
     const nama = document.getElementById("namaTarget").value.trim();
@@ -462,23 +589,46 @@ document.getElementById("formTabungan")
         return;
     }
 
-    tabungan.push({
-        id: Date.now(),
-        nama,
-        target,
-        terkumpul: 0
-    });
+    try {
 
-    simpanTabungan();
-    tampilkanTabungan();
-    hitungKeuangan();
+        const { data, error } = await supabaseClient
+            .from("savings")
+            .insert([{
+                nama_target: nama,
+                jumlah_target: target,
+                terkumpul: 0
+            }])
+            .select()
+            .single();
 
-    this.reset();
+        if (error) throw error;
 
-    alert("Target tabungan berhasil dibuat!");
+        tabungan.push({
+            id: data.id,
+            nama: data.nama_target,
+            target: Number(data.jumlah_target),
+            terkumpul: Number(data.terkumpul || 0)
+        });
+
+        tampilkanTabungan();
+        hitungKeuangan();
+
+        this.reset();
+
+        alert("Target tabungan berhasil dibuat!");
+
+    } catch (error) {
+
+        console.error("Gagal membuat tabungan:", error);
+
+        alert("Gagal membuat tabungan: " + error.message);
+
+    }
+
 });
 
 function tampilkanTabungan() {
+
     const daftar = document.getElementById("daftarTabungan");
     daftar.innerHTML = "";
 
@@ -489,6 +639,7 @@ function tampilkanTabungan() {
     }
 
     tabungan.forEach(data => {
+
         const persen = Math.min(
             100,
             (data.terkumpul / data.target) * 100
@@ -544,7 +695,8 @@ function tampilkanTabungan() {
             "Tambah Tabungan"
         );
 
-        tombolTambah.addEventListener("click", () => {
+        tombolTambah.addEventListener("click", async () => {
+
             const jumlah = Number(input.value);
 
             if (!Number.isSafeInteger(jumlah) || jumlah <= 0) {
@@ -557,11 +709,32 @@ function tampilkanTabungan() {
                 return;
             }
 
-            data.terkumpul += jumlah;
+            const terkumpulBaru = data.terkumpul + jumlah;
 
-            simpanTabungan();
-            tampilkanTabungan();
-            hitungKeuangan();
+            try {
+
+                const { error } = await supabaseClient
+                    .from("savings")
+                    .update({ terkumpul: terkumpulBaru })
+                    .eq("id", data.id);
+
+                if (error) throw error;
+
+                data.terkumpul = terkumpulBaru;
+
+                tampilkanTabungan();
+                hitungKeuangan();
+
+                alert("Tabungan berhasil ditambahkan!");
+
+            } catch (error) {
+
+                console.error("Gagal menambah tabungan:", error);
+
+                alert("Gagal menambah tabungan: " + error.message);
+
+            }
+
         });
 
         const tombolHapus = buatElemen(
@@ -570,21 +743,45 @@ function tampilkanTabungan() {
             "Hapus Target"
         );
 
-        tombolHapus.addEventListener("click", () => {
+        tombolHapus.addEventListener("click", async () => {
+
             if (!confirm("Hapus target tabungan ini?")) return;
 
-            tabungan = tabungan.filter(item => item.id !== data.id);
+            try {
 
-            simpanTabungan();
-            tampilkanTabungan();
-            hitungKeuangan();
+                const { error } = await supabaseClient
+                    .from("savings")
+                    .delete()
+                    .eq("id", data.id);
+
+                if (error) throw error;
+
+                tabungan = tabungan.filter(
+                    item => item.id !== data.id
+                );
+
+                tampilkanTabungan();
+                hitungKeuangan();
+
+                alert("Target tabungan berhasil dihapus!");
+
+            } catch (error) {
+
+                console.error("Gagal menghapus tabungan:", error);
+
+                alert("Gagal menghapus tabungan: " + error.message);
+
+            }
+
         });
 
         item.append(input, tombolTambah, tombolHapus);
         daftar.appendChild(item);
+
     });
 
     hitungKeuangan();
+
 }
 
 // ==========================================
@@ -1100,9 +1297,6 @@ btnLogin.addEventListener("click", async function() {
         if (error) throw error;
 
         authMessage.textContent = "Login berhasil!";
-
-bukaDashboardSetelahLogin();
-
     } catch (error) {
 
         authMessage.textContent = error.message;
@@ -1120,13 +1314,26 @@ bukaDashboardSetelahLogin();
 // 4. TAMPILKAN DASHBOARD
 // =========================================
 
-function bukaDashboardSetelahLogin() {
+async function bukaDashboardSetelahLogin() {
 
     authContainer.style.display = "none";
     appLayout.style.display = "";
 
-}
+    try {
 
+        await muatDataSupabase();
+
+        console.log("Data Supabase berhasil dimuat.");
+
+    } catch (error) {
+
+        console.error("Gagal memuat data:", error);
+
+        alert("Gagal mengambil data keuangan: " + error.message);
+
+    }
+
+}
 
 // =========================================
 // 5. PERIKSA STATUS LOGIN
@@ -1151,7 +1358,6 @@ async function periksaLogin() {
 
 }
 
-periksaLogin();
 
 
 // =========================================
@@ -1161,7 +1367,20 @@ periksaLogin();
 supabaseClient.auth.onAuthStateChange((event, session) => {
 
     if (session) {
-        tampilkanDashboard();
+        authContainer.style.display = "none";
+        appLayout.style.display = "";
+
+        // Ambil data setelah proses autentikasi selesai
+        setTimeout(async () => {
+            try {
+                await muatDataSupabase();
+                console.log("Data berhasil dimuat dari Supabase.");
+            } catch (error) {
+                console.error("Gagal memuat data:", error);
+                alert("Gagal mengambil data: " + error.message);
+            }
+        }, 0);
+
     } else {
         authContainer.style.display = "flex";
         appLayout.style.display = "none";
